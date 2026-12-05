@@ -302,6 +302,14 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
 
   /* ───────────── gowns ───────────── */
+  function serraPrice(d){   // Serra gowns: client price = Serra's rental rate + ₱170 (0 = included stays free)
+    if (d && !d._serra && /^serra$/i.test(String(d.brand || '').trim())) {
+      d._serra = 1;
+      if (d.rate > 0) d.rate += 170;
+      if (d.photographerRate > 0) d.photographerRate += 170;
+    }
+    return d;
+  }
   function dressFetch(url, tries) {
     tries = tries || 3;
     return fetch(url).then(function (r) { return r.text(); }).then(function (t) {
@@ -313,7 +321,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     });
   }
   function loadDresses() {
-    dressFetch(DRESS_API + '?action=dresses').then(function (d) { S.dresses = d; if (S.step === STEPS.length - 1) render(); })
+    dressFetch(DRESS_API + '?action=dresses').then(function (d) { S.dresses = (d || []).map(serraPrice); if (S.step === STEPS.length - 1) render(); })
       .catch(function () { S.dressErr = true; });
   }
   function dressSlug(n) { return String(n || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }

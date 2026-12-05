@@ -688,10 +688,18 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   /* ── add-ons and gown rental ── */
   var DRESS_API = 'https://script.google.com/macros/s/AKfycbzxb4jzWZ8IWijNr-q63t-n4pZUu7QOlsPDFCHHk_CXjIjD8EIu2eGWfoGPQIo4z6eT/exec';
   var GOWNS = null;
+  function serraPrice(d){   // Serra gowns: client price = Serra's rental rate + ₱170 (0 = included stays free)
+    if (d && !d._serra && /^serra$/i.test(String(d.brand || '').trim())) {
+      d._serra = 1;
+      if (d.rate > 0) d.rate += 170;
+      if (d.photographerRate > 0) d.photographerRate += 170;
+    }
+    return d;
+  }
   function loadGowns() {
     fetch(DRESS_API + '?action=dresses').then(function (r) { return r.text(); }).then(function (t) {
       var j = JSON.parse(t);
-      if (j && j.ok && j.data) { GOWNS = j.data.filter(function (d) { return d && d.name; }); renderDetails(); }
+      if (j && j.ok && j.data) { GOWNS = j.data.filter(function (d) { return d && d.name; }).map(serraPrice); renderDetails(); }
     }).catch(function () {});
   }
   function gownObj() {
